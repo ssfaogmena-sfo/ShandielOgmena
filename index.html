@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Archive Chronicles</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,900&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --desk: #1c1612;
+            --paper: #d2b48c;
+            --ink: #2d1e12;
+            --highlight: #8b4513;
+            --stamp: #8b0000;
+            --font-news: 'Playfair Display', serif;
+            --font-type: 'Special Elite', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--desk);
+            background-image: url('https://www.transparenttextures.com/patterns/dark-wood.png');
+            color: var(--ink);
+            font-family: var(--font-news);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden; 
+        }
+
+        .newspaper {
+            background-color: var(--paper);
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            padding: 30px;
+            position: relative;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 100px rgba(0,0,0,0.1);
+            clip-path: polygon(0% 1%, 2% 0%, 98% 1%, 100% 2%, 99% 98%, 98% 100%, 2% 99%, 0% 98%);
+        }
+
+        .active { display: flex; animation: pageReveal 0.6s ease-out; }
+
+        @keyframes pageReveal {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .snake-container { display: flex; justify-content: center; gap: 2px; margin-bottom: 20px; flex-wrap: wrap; }
+        .snake-letter {
+            display: inline-block; font-size: clamp(1.2rem, 4vw, 3.5rem); text-transform: uppercase;
+            font-weight: 900; animation: zigzag 2s infinite ease-in-out; border-bottom: 4px double var(--ink);
+        }
+        @keyframes zigzag {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(5deg); color: var(--highlight); }
+            75% { transform: translateY(10px) rotate(-5deg); color: var(--stamp); }
+        }
+
+        .masthead {
+            border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink);
+            padding: 8px; margin-bottom: 15px; font-family: var(--font-type);
+            font-size: 0.75rem; display: flex; justify-content: space-between;
+        }
+
+        .landing-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+
+        .btn-intro { 
+            background: var(--ink); color: var(--paper); padding: 15px 30px; border: none; 
+            font-family: var(--font-type); cursor: pointer; transition: 0.3s; margin-bottom: 20px;
+            font-weight: bold; text-transform: uppercase;
+        }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; width: 100%; max-width: 800px; }
+        .menu-btn { 
+            border: 2px solid var(--ink); padding: 15px; font-size: 1.1rem; background: transparent; 
+            cursor: pointer; font-family: var(--font-news); font-weight: bold; transition: 0.3s;
+        }
+        .menu-btn:hover { background: rgba(0,0,0,0.05); border-left: 10px solid var(--ink); }
+
+        .main-layout { display: grid; grid-template-columns: 180px 1fr 250px; gap: 20px; flex: 1; overflow: hidden; padding: 10px 0; }
+
+        .slots-sidebar { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; padding-right: 5px; }
+        .mini-slot { border: 1px solid var(--ink); padding: 10px; cursor: pointer; font-family: var(--font-type); font-size: 0.7rem; background: rgba(255,255,255,0.2); user-select: none; }
+        .mini-slot.selected { background: var(--ink); color: var(--paper); border-left: 5px solid var(--stamp); }
+
+        .focus-area { background: rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px; border: 1px dashed rgba(0,0,0,0.1); }
+        .enlarged-img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; background: white; padding: 8px 8px 35px 8px; box-shadow: 5px 10px 25px rgba(0,0,0,0.3); border: 1px solid #ccc; }
+        .enlarged-img.show { display: block; animation: photoToss 0.5s ease-out; }
+
+        @keyframes photoToss {
+            from { opacity: 0; transform: scale(0.8) rotate(-5deg); }
+            to { opacity: 1; transform: scale(1) rotate(var(--rot)); }
+        }
+
+        /* NEW DESCRIPTION ANIMATIONS */
+        .description-sidebar { display: flex; flex-direction: column; min-width: 0; }
+        .report-header { font-family: var(--font-type); font-size: 0.65rem; text-transform: uppercase; border-bottom: 1px solid var(--ink); margin-bottom: 10px; padding-bottom: 5px; opacity: 0.6; }
+        
+        .desc-content-wrapper { flex: 1; overflow-y: auto; }
+        
+        .desc-title { 
+            font-weight: 900; font-size: 1.1rem; color: var(--stamp); 
+            text-transform: uppercase; margin-bottom: 8px; display: block;
+            opacity: 0; transform: translateX(-20px);
+        }
+        
+        .desc-title.reveal {
+            opacity: 1; transform: translateX(0);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .desc-text { 
+            font-family: var(--font-type); line-height: 1.5; font-size: 0.8rem; 
+            text-align: justify; border-left: 2px solid var(--stamp); padding-left: 10px;
+            min-height: 1em;
+        }
+
+        .back-nav { margin-top: 10px; font-family: var(--font-type); cursor: pointer; font-weight: bold; font-size: 0.75rem; text-align: center; border-top: 1px solid var(--ink); padding-top: 8px; }
+
+        @media (max-width: 900px) { 
+            .main-layout { grid-template-columns: 1fr; grid-template-rows: auto 300px 1fr; overflow-y: auto; }
+            .slots-sidebar { flex-direction: row; height: 60px; overflow-x: auto; padding-bottom: 5px; }
+            .newspaper { height: auto; min-height: 95vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <section id="cover" class="newspaper active">
+        <div class="masthead"><span>Vol. I</span><span>The Personal Chronicle</span><span>2026</span></div>
+        <div class="landing-wrap">
+            <div class="snake-container">
+                <span class="snake-letter">Y</span><span class="snake-letter">O</span><span class="snake-letter">U</span>
+                <span class="snake-letter">&nbsp;</span>
+                <span class="snake-letter">W</span><span class="snake-letter">A</span><span class="snake-letter">N</span><span class="snake-letter">T</span>
+                <span class="snake-letter">&nbsp;</span>
+                <span class="snake-letter">T</span><span class="snake-letter">O</span>
+                <span class="snake-letter">&nbsp;</span>
+                <span class="snake-letter">K</span><span class="snake-letter">N</span><span class="snake-letter">O</span><span class="snake-letter">W</span>
+                <span class="snake-letter">&nbsp;</span>
+                <span class="snake-letter">M</span><span class="snake-letter">E</span><span class="snake-letter">?</span>
+            </div>
+            <button class="btn-intro" onclick="show('toc')">Okay! let me introduce myself.</button>
+        </div>
+    </section>
+
+    <section id="toc" class="newspaper">
+        <div class="masthead"><span>Index</span><span>THE RECORDS</span><span>Page II</span></div>
+        <div class="landing-wrap">
+            <h1 style="font-size: 1.8rem; margin-bottom: 20px;">HELLO! CHOOSE A PATH WERE YOU WANT ME TO TAKE YOU:></h1>
+            <div class="menu-grid">
+                <button class="menu-btn" onclick="show('album-me')">Me Today</button>
+                <button class="menu-btn" onclick="show('album-family')">My Family</button>
+                <button class="menu-btn" onclick="show('album-hobbies')">My Hobbies</button>
+                <button class="menu-btn" onclick="show('album-achievements')">Achievements</button>
+                <button class="menu-btn" onclick="show('album-for you')">For You</button>
+                <button class="menu-btn" onclick="show('album-objectives')">Objectives</button>
+            </div>
+            <div class="back-nav" onclick="show('cover')">RETURN TO COVER</div>
+        </div>
+    </section>
+
+    <script>
+        const archiveData = {
+            'album-me': { name: 'Me Today', slots: [
+                { label: 'MYSELF', title: 'WHO AM I?', desc: 'Hey Pretty! I’m Shandiel Faith, 21 years old. Currently, pursuing my dreams as a second-year Computer Engineering student at University of Southern Mindanao. Being the second born child in the family shaped me to be responsible and goal-driven, always up for new connections, fun conversations, and exciting experiences along the way. Glad to meet you!', img: 'myself.png' },
+                { label: 'FRIEND IN ME', title: 'THE PEACE I FOUND IN SILENCE', desc: 'is a heartfelt reflection on the quiet comfort and freedom discovered when you step away from the noise of the world and spend time just with yourself. It speaks of that gentle calm that wraps around you when there’s no need to rush, explain yourself, or please anyone else—just you, your thoughts, and a deep sense of ease. It’s about realizing that being alone doesn’t mean being lonely; instead, it’s a safe space to breathe, heal, understand yourself better, and truly feel at peace within your own heart.', img: 'friends.png' },
+                { label: 'THE PROGRAM', title: 'THE BSCpE JOURNEY', desc: 'Thinking being a Computer Engineering student would be smooth and straightforward — I thought I knew exactly what to expect and that it wouldn’t be too hard to get through. But along the way, I quickly realized it’s far from the easy journey I imagined. It’s filled with complex concepts, endless problem-solving, sleepless nights, and constant challenges that push me to my limits. Even so, walking this path taught me resilience, sharpened my skills, and made me stronger. What I thought would be simple turned out to be the toughest yet most rewarding road I’ve ever taken — and every step, no matter how hard, it is bringing me closer to the future I’m aiming for.', img: 'program.png' },
+                { label: 'THE PATH OF IMAGINATION', title: 'A LETTERS TO ESCAPE', desc: 'Walking down the path I once believed would be smooth and simple, thinking the journey ahead would come easily to me. It speaks of the quiet shift from expecting a straightforward road to realizing it holds far more challenges, tests, and demands than I first imagined. It’s the feeling of stepping forward with confidence, only to find myself facing hurdles I never anticipated — yet slowly learning that what seemed easy at first is actually shaping my strength, patience, and resolve. It captures the honest mix of surprise, determination, and growth as I keep moving along this road I chose, turning every unexpected difficulty into a step toward becoming stronger and wiser.', img: 'escape.png' },
+                { label: 'THE AIM', title: 'A DESIRED TOMORROW', desc: 'I never dreamed a luxurious life to live with. I just want a simple yet stable and happy life together with the most precious people in my life. Also, I want to see myself loving the person I am with today — it is YOU silly!:>', img: 'aim.png' },
+                
+            ]},
+            'album-family': { name: 'Family', slots: [
+                { label: 'ABOUT US', title: 'THE SHATTERED TRUTH', desc: 'I was once lived a not so perfect but nearly great family before everything has fallen apart. Family is like a home but I honestly could not call it like one. Living in a shattered family made a huge different from what we are used to have. Still, I love them and I am willing to lend them my life just to save them from a wreck.', img: 'family.png' },
+                { label: 'THE MAN', title: 'INDEED AN IRONMAN', desc: 'The first man who took good care of my heart. He was a father who poured his sweat and soul into raising three children. From dawn till dusk, he work tirelessly away from us just to provide a great life, always putting our needs before his own. His strength, sacrifice, and quiet love became one of my greatest inspiration — I am beyond proud to be his daughter.', img: 'father.png' },
+                { label: 'THE WOMAN', title: 'STEEL WOMAN', desc: 'She is the care of our home — strong, tireless and selfless. She provides moral support. She turned simple meals into love, our home into silence, and every hardship lighter with her care. Her hands are always busy, her heart always full for others — she becomes a greatest blessing to a lot of people.', img: 'woman.png' },
+                { label: 'THE FRUITS', title: 'BLOSSOM AND BUBBLES', desc: 'I have an elder brother and younger sister — the joy and chaos of our home and the masters of mischief! Always up to some trick or silly prank, they keep our days lively and never lets a dull moment pass. Annoying at times but loved endlessly, they are the kind of siblings that makes every memory fun, wild, and absolutely unforgettable. I may not have a close relationship with them but I dearly adore them and do evrything to make their life comfortable.', img: 'siblings.png' },
+                { label: 'MUST BECOME ONE', title: 'A SURREAL CHAPTER OF THE STORY', desc: 'March 11, 2020 — A glimpse of that moment, I can still feel exactly how comforting it has been that day. It was one of those moments where everything felt just right, simply because I was spending it with you. Your voice is still my favorite sound, your laugh became a melody in a played music that night, and those memories has stayed fresh in my heart ever since. Time flies, but moments like these will never fade — so grateful to have you by my side then, now, and hopefully will be forever.:>🤍', img: 'mustbecomeone.png' }
+            ]},
+            'album-hobbies': { name: 'My Hobbies', slots: [
+                { label: 'BOOKS', title: 'ONCE AN ESCAPE', desc: 'The strokes that guides my imagination and the feelings every letters gives me are the direction of my boundless mind.', img: 'book.png' },
+                { label: 'MUSIC', title: 'SOOTHING MELODIES', desc: 'The sound of instruments and the lyrics becomes an open book of my unsaid thoughts and fragile emotions.', img: 'music.png' },
+                { label: 'DANCE', title: 'VULNERABILITY OF ACTIONS', desc: 'The flow, feelings, grace, and story that I could freely express through sways of acts. ', img: 'dance.png' },
+                { label: 'ART', title: 'LIFE OF A LIFELESS LINE', desc: 'The every lines, shapes, symbols, and shading of a blunt and boring charcoal that gives life to my art gives me the satisfaction of living in a piece of paper.', img: 'art.png' },
+                { label: 'WRITE', title: 'A PIECES OF PIECE', desc: 'The pen, paper, and words that lighten my letters that are heavy in emotions.', img: 'write.png' },
+                
+            ]},
+            'album-achievements': { name: 'Achievements', slots: [
+                { label: 'THE VALIDATION', title: 'THE START OF EVRYTHING', desc: 'Once our happiness that becomes a pressure just to be validated by the family.', img: 'validation.png' },
+                { label: 'NURSERY & PRE-SCHOOL', title: 'AWARD', desc: 'Accelerated', img: 'validation.png' },
+                { label: 'ELEMENTARY', title: 'AWARD', desc: 'Salutatorian', img: 'validation.png' },
+                { label: 'JUNIOR HIGH SCHOOL', title: 'AWARD', desc: 'With High Honors', img: 'validation.png' },
+                { label: 'SENIOR HIGH SCHOOL', title: 'AWARD', desc: 'With High Honors', img: 'validation.png' },
+                { label: 'PAGEANTRY', title: 'AWARDS', desc: 'Ms. Friendly Environment 2017 and Mutya ng Buluan (1st Runner Up)', img: 'pageant.png' },
+                { label: 'MODELING', title: 'FORMER CAREER', desc: 'Former brand and runway model', img: 'model.png' },
+                { label: 'OFFICIALLY YOUR WOMAN', title: 'STATUS', desc: 'Loved, cared, remembered, accepted, treated great, understood, read, learned, cherished, and known by YOU.:>', img: 'yourwoman.png' },
+            ]},
+            'album-for you': { name: 'For You', slots: [
+                { label: 'INTENTIONS', title: 'MUST', desc: 'ALWAYS CLEAR AND GENUINE.', img: 'intentions.png' },
+                { label: 'LOVE', title: 'MUST', desc: 'GENUINE, LIGHT, GENTLE, AND SAFE.', img: 'love.png' },
+                { label: 'CARE', title: 'MUST', desc: 'GENTLE, COMFORTING, AND FULFILLING.', img: 'intentions.png' },
+                { label: 'FEELINGS', title: 'WILL ALWAYS', desc: 'Be expressed in a most best ways and make you feel safe in my arms.', img: 'love.png' },
+            ]},
+            'album-objectives': { name: 'Objectives', slots: [
+               { label: '1ST', title: 'WILL', desc: 'MEET YOU:>', img: '1st.png' },
+                { label: '2ND', title: 'WILL', desc: 'TAKE YOU OUT ON A DATES:>', img: '2nd.png' },
+                { label: '3RD', title: 'WILL', desc: 'MAKE YOU FEEL COMFORTABLE WITH MY PRESENCE AND TOUCHES:>', img: '3rd.png' },
+                { label: '4TH', title: 'WILL', desc: 'HOLD YOU FROM DUSK UNTIL DAWN:>', img: '4th.png' },
+                { label: 'LAST', title: 'SHOULD', desc: 'MARRY YOU:>', img: 'marry.png' },
+               
+            ]}
+        };
+
+        Object.keys(archiveData).forEach(id => {
+            const cat = archiveData[id];
+            let section = document.createElement('section');
+            section.id = id; section.className = 'newspaper';
+            section.innerHTML = ` 
+                <div class="masthead"><span>1999</span><span>${cat.name}</span><span>20's</span></div>
+                <div class="main-layout">
+                    <div class="slots-sidebar">
+                        ${cat.slots.map((slot, i) => `<div class="mini-slot" onclick='selectItem(this, ${JSON.stringify(slot)})'>${slot.label}</div>`).join('')}
+                    </div>
+                    <div class="focus-area"><img class="enlarged-img" alt="Visual Evidence"></div>
+                    <div class="description-sidebar">
+                        <div class="report-header">Field Report</div>
+                        <div class="desc-content-wrapper">
+                            <span class="desc-title">Select Entry</span>
+                            <div class="desc-text"></div>
+                        </div>
+                        <div class="back-nav" onclick="show('toc')">BACK TO INDEX</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(section);
+        });
+
+        function show(id) {
+            document.querySelectorAll('.newspaper').forEach(n => n.classList.remove('active'));
+            const target = document.getElementById(id);
+            if(target) { target.classList.add('active'); const first = target.querySelector('.mini-slot'); if(first) first.click(); }
+        }
+
+        let typeInterval; // Global to clear previous typing
+
+        function typeWriter(text, element) {
+            clearInterval(typeInterval);
+            element.innerHTML = "";
+            let i = 0;
+            typeInterval = setInterval(() => {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 30); // Speed of typing
+        }
+
+        function selectItem(element, data) {
+            const page = element.closest('.newspaper');
+            page.querySelectorAll('.mini-slot').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+
+            const bigImg = page.querySelector('.enlarged-img');
+            const dTitle = page.querySelector('.desc-title');
+            const dText = page.querySelector('.desc-text');
+
+            // Reset animations
+            bigImg.classList.remove('show');
+            dTitle.classList.remove('reveal');
+
+            setTimeout(() => {
+                bigImg.src = data.img;
+                dTitle.innerText = data.title;
+                
+                // Trigger title reveal
+                dTitle.classList.add('reveal');
+                
+                // Trigger typewriter for description
+                typeWriter(data.desc, dText);
+
+                const rot = (Math.random() * 4 - 2).toFixed(2);
+                bigImg.style.setProperty('--rot', rot + 'deg');
+                bigImg.classList.add('show');
+            }, 50); 
+        }
+    </script>
+</body>
+</html>
